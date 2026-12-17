@@ -1,0 +1,255 @@
+{
+  "name": "opencode-usage",
+  "displayName": "Usage Monitor for OpenCode",
+  "description": "See OpenCode sessions, token use and Anthropic/OpenAI rate limits in a compact side bar view. Click a session to resume it.",
+  "version": "2.2.0",
+  "publisher": "ventisei",
+  "license": "MIT",
+  "homepage": "https://github.com/er-mal/opencode-usage#readme",
+  "bugs": {
+    "url": "https://github.com/er-mal/opencode-usage/issues"
+  },
+  "icon": "media/icon.png",
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./src/extension.js",
+  "extensionKind": [
+    "workspace"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "opencodeTokenUsage.openDashboard",
+        "title": "Open Dashboard",
+        "category": "OpenCode Usage"
+      },
+      {
+        "command": "opencodeTokenUsage.refresh",
+        "title": "Refresh",
+        "category": "OpenCode Usage"
+      },
+      {
+        "command": "opencodeTokenUsage.selectWindow",
+        "title": "Select History Window",
+        "category": "OpenCode Usage"
+      },
+      {
+        "command": "opencodeTokenUsage.installTrackingPlugin",
+        "title": "Install Tracking Plugin",
+        "category": "OpenCode Usage"
+      }
+    ],
+    "viewsContainers": {
+      "panel": [
+        {
+          "id": "opencodeTokenUsage",
+          "title": "OpenCode Usage",
+          "icon": "media/activity-u.svg"
+        }
+      ]
+    },
+    "views": {
+      "opencodeTokenUsage": [
+        {
+          "id": "opencodeTokenUsage.dashboard",
+          "name": "Dashboard",
+          "when": "config.opencodeTokenUsage.showClassicDashboard"
+        },
+        {
+          "type": "webview",
+          "id": "opencodeTokenUsage.usagePanel",
+          "name": "OpenCode Usage"
+        }
+      ],
+      "claude-sessions-sidebar": [
+        {
+          "type": "webview",
+          "id": "opencodeTokenUsage.claudePanel",
+          "name": "OpenCode usage",
+          "when": "config.opencodeTokenUsage.showInClaudeSidebar"
+        }
+      ],
+      "codexSecondaryViewContainer": [
+        {
+          "type": "webview",
+          "id": "opencodeTokenUsage.codexPanel",
+          "name": "OpenCode usage",
+          "when": "config.opencodeTokenUsage.showInCodexSidebar"
+        }
+      ],
+      "codexViewContainer": [
+        {
+          "type": "webview",
+          "id": "opencodeTokenUsage.codexPanelLegacy",
+          "name": "OpenCode usage",
+          "when": "config.opencodeTokenUsage.showInCodexSidebar"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "opencodeTokenUsage.refresh",
+          "when": "view == opencodeTokenUsage.dashboard",
+          "group": "navigation"
+        },
+        {
+          "command": "opencodeTokenUsage.selectWindow",
+          "when": "view == opencodeTokenUsage.dashboard",
+          "group": "navigation"
+        },
+        {
+          "command": "opencodeTokenUsage.installTrackingPlugin",
+          "when": "view == opencodeTokenUsage.dashboard",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Usage Monitor for OpenCode",
+      "properties": {
+        "opencodeTokenUsage.databasePath": {
+          "type": "string",
+          "default": "~/.local/share/opencode/opencode.db",
+          "scope": "machine",
+          "description": "Path to the local OpenCode SQLite database."
+        },
+        "opencodeTokenUsage.openCodeAuthPath": {
+          "type": "string",
+          "default": "~/.local/share/opencode/auth.json",
+          "scope": "machine",
+          "description": "Path to the local OpenCode auth file used for Anthropic/OpenAI OAuth refresh."
+        },
+        "opencodeTokenUsage.openCodeConfigPath": {
+          "type": "string",
+          "default": "~/.config/opencode/opencode.json",
+          "scope": "machine",
+          "description": "Path to the local OpenCode config file used to detect Gemini auth-plugin configuration."
+        },
+        "opencodeTokenUsage.codexAuthPath": {
+          "type": "string",
+          "default": "~/.codex/auth.json",
+          "scope": "machine",
+          "description": "Path to the local Codex auth file."
+        },
+        "opencodeTokenUsage.claudeCodeCredentialsPath": {
+          "type": "string",
+          "default": "~/.claude/.credentials.json",
+          "scope": "machine",
+          "description": "Path to the local Claude Code credentials file used as a fallback for Anthropic OAuth."
+        },
+        "opencodeTokenUsage.refreshIntervalSeconds": {
+          "type": "number",
+          "default": 45,
+          "minimum": 10,
+          "maximum": 300,
+          "description": "Fallback polling interval for refreshing history and live provider data."
+        },
+        "opencodeTokenUsage.historyWindow": {
+          "type": "string",
+          "default": "24h",
+          "enum": [
+            "1h",
+            "7h",
+            "24h",
+            "7d",
+            "30d"
+          ],
+          "description": "Default OpenCode history window shown in the status bar and dashboard."
+        },
+        "opencodeTokenUsage.showEstimated7h": {
+          "type": "boolean",
+          "default": false,
+          "description": "Show an estimated 7h usage section derived from OpenCode local history."
+        },
+        "opencodeTokenUsage.showInClaudeSidebar": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the Usage view inside the Claude Code sidebar. Needs the Claude Code extension; has no effect without it."
+        },
+        "opencodeTokenUsage.showInCodexSidebar": {
+          "type": "boolean",
+          "default": false,
+          "description": "Show the Usage view inside the Codex side bar (OpenAI's Codex extension). Off by default because Codex's side bar is a single chat. Has no effect without the Codex extension."
+        },
+        "opencodeTokenUsage.showClassicDashboard": {
+          "type": "boolean",
+          "default": false,
+          "description": "Show the classic tree dashboard (billing, token totals, diagnostics) next to the Usage view."
+        },
+        "opencodeTokenUsage.usageView.showSessions": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the session list in the Usage view."
+        },
+        "opencodeTokenUsage.usageView.showSessionCard": {
+          "type": "boolean",
+          "default": false,
+          "description": "Show the newest session's tokens and age in the footer (cost only when above $0). Off by default: the first session row already shows it."
+        },
+        "opencodeTokenUsage.usageView.showLimits": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the 5-hour, weekly and monthly limit rows in the footer of the Usage view. The footer is hidden when both this and the session line are off."
+        },
+        "opencodeTokenUsage.usageView.showBilling": {
+          "type": "boolean",
+          "default": false,
+          "description": "Add a collapsible Billing section to the Usage view: live billing and the estimated cost of the last 30 days."
+        },
+        "opencodeTokenUsage.usageView.showTokens": {
+          "type": "boolean",
+          "default": false,
+          "description": "Add a collapsible Tokens section to the Usage view: token totals for the last 30 days and the selected history window (including cache reads, fresh tokens, cache reads, messages)."
+        },
+        "opencodeTokenUsage.usageView.showEstimated7h": {
+          "type": "boolean",
+          "default": false,
+          "description": "Add a collapsible Estimated 7h section to the Usage view, estimated from local OpenCode history. Also needs the existing showEstimated7h setting so the data is loaded."
+        },
+        "opencodeTokenUsage.usageView.showDiagnostics": {
+          "type": "boolean",
+          "default": false,
+          "description": "Add a collapsible Diagnostics section to the Usage view. It only appears when there is at least one problem message."
+        }
+      }
+    }
+  },
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true,
+      "description": "Reads local OpenCode history and auth files from machine-scoped settings."
+    }
+  },
+  "scripts": {
+    "dev": "node ./scripts/dev.js",
+    "test": "node --test",
+    "package:vsix": "npx @vscode/vsce package",
+    "publish:ovsx": "npx ovsx publish",
+    "install:vsix:vscode": "node ./scripts/install-vsix.js code",
+    "install:vsix:cursor": "node ./scripts/install-vsix.js cursor",
+    "install:vsix:vscode:dry-run": "node ./scripts/install-vsix.js code --dry-run",
+    "install:vsix:cursor:dry-run": "node ./scripts/install-vsix.js cursor --dry-run"
+  },
+  "galleryBanner": {
+    "color": "#282a3a",
+    "theme": "dark"
+  },
+  "keywords": [
+    "opencode",
+    "tokens",
+    "usage",
+    "quota"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/er-mal/opencode-usage.git"
+  }
+}

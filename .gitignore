@@ -1,0 +1,5 @@
+*.vsix
+installed-2.0.4-previous/
+src-2.0.4-patched-20261209/
+node_modules/
+*.bak-*

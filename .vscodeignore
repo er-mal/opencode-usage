@@ -1,0 +1,15 @@
+test/**
+PATCHES.md
+STORE_NAMES.md
+*.bak*
+**/*.bak*
+installed-*/**
+src-*-patched-*/**
+.git*
+.gitignore
+.DS_Store
+*.vsix
+**/AGENTS.md
+media/icon.svg
+media/screenshot.png
+backups/**
